@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminale - Calcul Integral</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0d1210;
+            --bg-secondary: #131a16;
+            --bg-card: #192420;
+            --bg-elevated: #21302a;
+            --text-primary: #e8f4ec;
+            --text-secondary: #8aaa96;
+            --text-muted: #5a7266;
+            --accent-primary: #22c55e;
+            --accent-secondary: #16a34a;
+            --accent-glow: rgba(34, 197, 94, 0.3);
+            --accent-alt: #eab308;
+            --border-color: #2d4a3a;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Source Serif 4', Georgia, serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .bg-mesh {
+            background-image: 
+                radial-gradient(ellipse 70% 50% at 5% 0%, rgba(34, 197, 94, 0.1), transparent),
+                radial-gradient(ellipse 50% 40% at 95% 100%, rgba(234, 179, 8, 0.08), transparent),
+                linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 35px var(--accent-glow);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active { color: var(--accent-primary); }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #0d1210;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .code-editor {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #c9d1d9;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .code-editor:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .output-area {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            color: #86efac;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .math-block {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--accent-primary);
+            padding: 20px 24px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 16px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .tab-btn:hover { color: var(--text-primary); }
+
+        .tab-btn.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .qcm-option {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .qcm-option:hover {
+            border-color: var(--accent-primary);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .qcm-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(34, 197, 94, 0.15);
+        }
+
+        .qcm-option.correct {
+            border-color: var(--success);
+            background: rgba(34, 197, 94, 0.2);
+        }
+
+        .qcm-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .timer-ring {
+            stroke: var(--accent-primary);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-ring.warning { stroke: var(--warning); }
+        .timer-ring.danger { stroke: var(--danger); }
+
+        .theorem-box {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(234, 179, 8, 0.05));
+            border: 1px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .theorem-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .example-box {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .example-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-alt);
+            margin-bottom: 10px;
+        }
+
+        .accordion-header {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .accordion-content.open { max-height: 3000px; }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: floatUp 30s infinite;
+        }
+
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 60px 0;
+        }
+
+        .glow-text { text-shadow: 0 0 50px var(--accent-glow); }
+        .katex { font-size: 1.1em; }
+
+        .integral-canvas {
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .code-editor { font-size: 12px; }
+            .math-block { padding: 12px 16px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen">
+    <div class="floating-particles" id="particles" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-opacity-90 backdrop-blur-lg border-b border-gray-800" style="background: rgba(13, 18, 16, 0.92);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-green-400 to-yellow-500 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-xl">Terminale - Calcul Integral</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#cours" class="nav-link">Cours</a>
+                    <a href="#demonstrations" class="nav-link">Demonstrations</a>
+                    <a href="#algorithmes" class="nav-link">Algorithmes</a>
+                    <a href="#qcm" class="nav-link">QCM</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-800" aria-label="Menu mobile">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-800">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#cours" class="block nav-link py-2">Cours</a>
+                <a href="#demonstrations" class="block nav-link py-2">Demonstrations</a>
+                <a href="#algorithmes" class="block nav-link py-2">Algorithmes</a>
+                <a href="#qcm" class="block nav-link py-2">QCM</a>
+                <a href="#contact" class="block nav-link py-2">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-block mb-6 px-4 py-2 rounded-full border border-green-500/30 bg-green-500/10">
+                <span class="font-display text-green-400 text-sm font-medium">Niveau Terminale - Specialite Mathematiques</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight glow-text">
+                Calcul integral
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-400 mb-4 max-w-3xl mx-auto">
+                Definition, proprietes et applications de l'integrale.
+            </p>
+            <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe246annexe1158907pdf-84159.pdf" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 text-green-400 hover:text-green-300 transition-colors font-display">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                Programme officiel (page 21)
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Contenus et Capacites -->
+        <section id="cours" class="py-16 px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contenus et Capacites attendues</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-12">
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-green-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                                Contenus
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-green-500 mt-1">-></span><span>Aire sous la courbe d'une fonction positive</span></li>
+                                <li class="flex items-start gap-3"><span class="text-green-500 mt-1">-></span><span>Definition de l'integrale</span></li>
+                                <li class="flex items-start gap-3"><span class="text-green-500 mt-1">-></span><span>Proprietes de l'integrale</span></li>
+                                <li class="flex items-start gap-3"><span class="text-green-500 mt-1">-></span><span>Relation entre integrale et primitive</span></li>
+                                <li class="flex items-start gap-3"><span class="text-green-500 mt-1">-></span><span>Valeur moyenne d'une fonction</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-yellow-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                </svg>
+                                Capacites attendues
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-yellow-500 mt-1">-></span><span>Calculer une integrale avec une primitive</span></li>
+                                <li class="flex items-start gap-3"><span class="text-yellow-500 mt-1">-></span><span>Utiliser les proprietes de l'integrale</span></li>
+                                <li class="flex items-start gap-3"><span class="text-yellow-500 mt-1">-></span><span>Calculer une valeur moyenne</span></li>
+                                <li class="flex items-start gap-3"><span class="text-yellow-500 mt-1">-></span><span>Calculer une aire avec une integrale</span></li>
+                                <li class="flex items-start gap-3"><span class="text-yellow-500 mt-1">-></span><span>Interpreter geometriquement une integrale</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rappels de cours -->
+                <div class="reveal">
+                    <h2 class="font-display text-3xl font-bold mb-8 text-center">Rappels de cours</h2>
+                    
+                    <div class="flex flex-wrap justify-center gap-2 mb-8 border-b border-gray-700">
+                        <button class="tab-btn active" data-tab="definition">Definition</button>
+                        <button class="tab-btn" data-tab="relation">Relation integrale-primitive</button>
+                        <button class="tab-btn" data-tab="proprietes">Proprietes</button>
+                        <button class="tab-btn" data-tab="moyenne">Valeur moyenne</button>
+                        <button class="tab-btn" data-tab="aires">Calcul d'aires</button>
+                    </div>
+
+                    <!-- Tab: Definition -->
+                    <div id="tab-definition" class="tab-content active">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-green-400">Definition de l'integrale</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Integrale d'une fonction continue positive</div>
+                                <p>Soit $f$ une fonction continue et positive sur un intervalle $[a, b]$. L'integrale de $f$ sur $[a, b]$, notee $\int_a^b f(x) \, dx$, est l'aire, en unites d'aire, du domaine delimite par :</p>
+                                <ul class="mt-2 space-y-1">
+                                    <li>La courbe representative de $f$</li>
+                                    <li>L'axe des abscisses</li>
+                                    <li>Les droites d'equations $x = a$ et $x = b$</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Cas general</div>
+                                <p>Pour une fonction $f$ continue sur $[a, b]$ (pas necessairement positive) :</p>
+                                <div class="math-block">
+                                    $$\int_a^b f(x) \, dx = \int_a^b f^+(x) \, dx - \int_a^b f^-(x) \, dx$$                                 </div>
+                                <p class="mt-2">ou $f^+ = \max(f, 0)$ et $f^- = \max(-f, 0)$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Notation</div>
+                                <div class="math-block">
+                                    $$\int_a^b f(x) \, dx$$                                 </div>
+                                <ul class="mt-2 space-y-1">
+                                    <li>$a$ et $b$ sont les <strong>bornes</strong> de l'integrale</li>
+                                    <li>$f(x)$ est l'<strong>integrande</strong></li>
+                                    <li>$dx$ indique la variable d'integration</li>
+                                </ul>
+                            </div>
+
+                            <canvas id="integral-canvas" class="integral-canvas w-full" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Relation integrale-primitive -->
+                    <div id="tab-relation" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-green-400">Relation entre integrale et primitive</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Theoreme fondamental de l'analyse</div>
+                                <p>Soit $f$ une fonction continue sur un intervalle $I$. Pour tout $a \in I$, la fonction $F$ definie sur $I$ par :</p>
+                                <div class="math-block">
+                                    $$F(x) = \int_a^x f(t) \, dt$$                                 </div>
+                                <p class="mt-2">est la primitive de $f$ sur $I$ qui s'annule en $a$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Formule fondamentale</div>
+                                <p>Si $f$ est continue sur $[a, b]$ et si $F$ est une primitive de $f$ sur $[a, b]$, alors :</p>
+                                <div class="math-block">
+                                    $$\int_a^b f(x) \, dx = F(b) - F(a) = \left[ F(x) \right]_a^b$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Calculer $\int_0^2 (3x^2 + 1) \, dx$.</p>
+                                <p class="mt-2">Une primitive de $3x^2 + 1$ est $F(x) = x^3 + x$.</p>
+                                <div class="math-block">
+                                    $$\int_0^2 (3x^2 + 1) \, dx = [x^3 + x]_0^2 = (8 + 2) - (0 + 0) = 10$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Autre exemple</div>
+                                <p>Calculer $\int_1^e \frac{1}{x} \, dx$.</p>
+                                <p class="mt-2">Une primitive de $\frac{1}{x}$ est $\ln x$ sur $]0, +\infty[$.</p>
+                                <div class="math-block">
+                                    $$\int_1^e \frac{1}{x} \, dx = [\ln x]_1^e = \ln e - \ln 1 = 1 - 0 = 1$$                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Proprietes -->
+                    <div id="tab-proprietes" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-green-400">Proprietes de l'integrale</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Linearite</div>
+                                <p>Pour toutes fonctions $f, g$ continues sur $[a, b]$ et tous reels $\alpha, \beta$ :</p>
+                                <div class="math-block">
+                                    $$\int_a^b [\alpha f(x) + \beta g(x)] \, dx = \alpha \int_a^b f(x) \, dx + \beta \int_a^b g(x) \, dx$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Relation de Chasles</div>
+                                <p>Pour $f$ continue sur un intervalle contenant $a, b, c$ :</p>
+                                <div class="math-block">
+                                    $$\int_a^b f(x) \, dx + \int_b^c f(x) \, dx = \int_a^c f(x) \, dx$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Positivite</div>
+                                <p>Si $f$ est continue et positive sur $[a, b]$ avec $a < b$, alors :</p>
+                                <div class="math-block">
+                                    $$\int_a^b f(x) \, dx \geq 0$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Croissance</div>
+                                <p>Si $f$ et $g$ sont continues sur $[a, b]$ avec $f \leq g$ et $a < b$, alors :</p>
+                                <div class="math-block">
+                                    $$\int_a^b f(x) \, dx \leq \int_a^b g(x) \, dx$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Integrale nulle</div>
+                                <p>Si $f$ est continue et positive sur $[a, b]$ avec $a < b$, alors :</p>
+                                <div class="math-block">
+                                    $$\int_a^b f(x) \, dx = 0 \iff f(x) = 0 \text{ pour tout } x \in [a, b]$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Symetrie</div>
+                                <div class="math-block">
+                                    $$\int_a^b f(x) \, dx = -\int_b^a f(x) \, dx$$                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Valeur moyenne -->
+                    <div id="tab-moyenne" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-green-400">Valeur moyenne</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Definition</div>
+                                <p>Soit $f$ une fonction continue sur $[a, b]$. La <strong>valeur moyenne</strong> de $f$ sur $[a, b]$ est :</p>
+                                <div class="math-block">
+                                    $$\mu = \frac{1}{b-a} \int_a^b f(x) \, dx$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Interpretation geometrique</div>
+                                <p>L'aire du rectangle de largeur $(b-a)$ et de hauteur $\mu$ est egale a l'aire sous la courbe de $f$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Inegalite de la moyenne</div>
+                                <p>Si $m \leq f(x) \leq M$ pour tout $x \in [a, b]$, alors :</p>
+                                <div class="math-block">
+                                    $$m \leq \frac{1}{b-a} \int_a^b f(x) \, dx \leq M$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Calculer la valeur moyenne de $f(x) = x^2$ sur $[0, 3]$.</p>
+                                <div class="math-block">
+                                    $$\mu = \frac{1}{3-0} \int_0^3 x^2 \, dx = \frac{1}{3} \left[ \frac{x^3}{3} \right]_0^3 = \frac{1}{3} \times 9 = 3$$                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Calcul d'aires -->
+                    <div id="tab-aires" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-green-400">Calcul d'aires</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Aire sous une courbe positive</div>
+                                <p>Si $f$ est continue et positive sur $[a, b]$, l'aire du domaine delimite par la courbe, l'axe des abscisses et les droites $x = a$ et $x = b$ est :</p>
+                                <div class="math-block">
+                                    $$\mathcal{A} = \int_a^b f(x) \, dx$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Aire entre deux courbes</div>
+                                <p>Si $f$ et $g$ sont continues sur $[a, b]$ avec $f \geq g$, l'aire du domaine delimite par les courbes est :</p>
+                                <div class="math-block">
+                                    $$\mathcal{A} = \int_a^b [f(x) - g(x)] \, dx$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Cas d'une fonction changeant de signe</div>
+                                <p>Si $f$ change de signe en $c \in [a, b]$, l'aire totale est :</p>
+                                <div class="math-block">
+                                    $$\mathcal{A} = \left| \int_a^c f(x) \, dx \right| + \left| \int_c^b f(x) \, dx \right|$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Aire entre $y = x^2$ et $y = x$ sur $[0, 1]$.</p>
+                                <p class="mt-2">Sur $[0, 1]$, on a $x \geq x^2$.</p>
+                                <div class="math-block">
+                                    $$\mathcal{A} = \int_0^1 (x - x^2) \, dx = \left[ \frac{x^2}{2} - \frac{x^3}{3} \right]_0^1 = \frac{1}{2} - \frac{1}{3} = \frac{1}{6}$$                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Demonstrations -->
+        <section id="demonstrations" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Demonstrations</h2>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-green-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Relation integrale-primitive</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>Soit $F(x) = \int_a^x f(t) \, dt$ ou $f$ est continue sur $I$.</p>
+                                    <p class="mt-3">Pour $h > 0$ :</p>
+                                    <div class="math-block">
+                                        $$\frac{F(x+h) - F(x)}{h} = \frac{1}{h} \int_x^{x+h} f(t) \, dt$$                                     </div>
+                                    <p class="mt-3">Par l'inegalite de la moyenne, avec $m_h \leq f(t) \leq M_h$ sur $[x, x+h]$ :</p>
+                                    <div class="math-block">
+                                        $$m_h \leq \frac{1}{h} \int_x^{x+h} f(t) \, dt \leq M_h$$                                     </div>
+                                    <p class="mt-3">Quand $h \to 0$, par continuite de $f$, $m_h \to f(x)$ et $M_h \to f(x)$.</p>
+                                    <p class="mt-3">Donc $\lim_{h \to 0} \frac{F(x+h) - F(x)}{h} = f(x)$, soit $F'(x) = f(x)$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-green-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Inegalite de la moyenne</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>Si $m \leq f(x) \leq M$ sur $[a, b]$ avec $a < b$, alors par croissance de l'integrale :</p>
+                                    <div class="math-block">
+                                        $$\int_a^b m \, dx \leq \int_a^b f(x) \, dx \leq \int_a^b M \, dx$$                                         $$m(b-a) \leq \int_a^b f(x) \, dx \leq M(b-a)$$                                     </div>
+                                    <p class="mt-3">En divisant par $(b-a) > 0$ :</p>
+                                    <div class="math-block">
+                                        $$m \leq \frac{1}{b-a} \int_a^b f(x) \, dx \leq M$$                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-green-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Relation de Chasles</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>Soit $F$ une primitive de $f$. Alors :</p>
+                                    <div class="math-block">
+                                        $$\int_a^b f(x) \, dx = F(b) - F(a)$$                                         $$\int_b^c f(x) \, dx = F(c) - F(b)$$                                     </div>
+                                    <p class="mt-3">En ajoutant :</p>
+                                    <div class="math-block">
+                                        $$\int_a^b f(x) \, dx + \int_b^c f(x) \, dx = F(c) - F(a) = \int_a^c f(x) \, dx$$                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Algorithmes -->
+        <section id="algorithmes" class="py-16 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">Algorithmes</h2>
+                    <p class="text-center text-gray-400 mb-8">Code Python executable, modifiable et telechargeable</p>
+
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="text-sm text-gray-400">Statut Python :</span>
+                        <span id="py-status" class="px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400">Chargement...</span>
+                    </div>
+
+                    <!-- Algorithme 1 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-green-400">1. Calcul d'integrales simples</h3>
+                        <p class="text-gray-400 mb-4">Calculer des integrales avec des primitives usuelles.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code1" class="code-editor w-full p-4" rows="20">import math
+
+def integrale(f, a, b, n=10000):
+    """Approximation de l'integrale par methode des rectangles"""
+    h = (b - a) / n
+    resultat = 0
+    for i in range(n):
+        x = a + i * h
+        resultat += f(x) * h
+    return resultat
+
+def integrale_trapezes(f, a, b, n=10000):
+    """Methode des trapezes (plus precise)"""
+    h = (b - a) / n
+    resultat = (f(a) + f(b)) / 2
+    for i in range(1, n):
+        x = a + i * h
+        resultat += f(x)
+    return resultat * h
+
+# Tests
+print("=" * 50)
+print("CALCUL D'INTEGRALES")
+print("=" * 50)
+
+tests = [
+    ("x^2 sur [0, 3]", lambda x: x**2, 0, 3, 9),         # Exact: 9
+    ("sin(x) sur [0, pi]", lambda x: math.sin(x), 0, math.pi, 2),  # Exact: 2
+    ("e^x sur [0, 1]", lambda x: math.exp(x), 0, 1, math.e - 1),    # Exact: e-1
+    ("1/x sur [1, e]", lambda x: 1/x, 1, math.e, 1),              # Exact: 1
+]
+
+print(f"\n{'Fonction':<20} | {'Trapezes':<12} | {'Exact':<12} | Erreur")
+print("-" * 60)
+
+for nom, f, a, b, exact in tests:
+    approx = integrale_trapezes(f, a, b)
+    erreur = abs(approx - exact)
+    print(f"{nom:<20} | {approx:<12.6f} | {exact:<12.6f} | {erreur:.2e}")
+
+# Verification avec primitives
+print("\n" + "=" * 50)
+print("VERIFICATION AVEC PRIMITIVES")
+print("=" * 50)
+
+print("\nIntegrale de x^2 sur [0, 3] :")
+print("  Primitive : F(x) = x^3/3")
+print("  [x^3/3]_0^3 = 27/3 - 0 = 9")
+
+print("\nIntegrale de sin(x) sur [0, pi] :")
+print("  Primitive : F(x) = -cos(x)")
+print("  [-cos(x)]_0^pi = -cos(pi) + cos(0) = 1 + 1 = 2")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code1', 'output1')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code1', 'calcul_integrales.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code1')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output1" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 2 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-green-400">2. Valeur moyenne</h3>
+                        <p class="text-gray-400 mb-4">Calculer la valeur moyenne d'une fonction sur un intervalle.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code2" class="code-editor w-full p-4" rows="20">import math
+
+def valeur_moyenne(f, a, b, n=10000):
+    """Calcule la valeur moyenne de f sur [a, b]"""
+    h = (b - a) / n
+    somme = 0
+    for i in range(n):
+        x = a + i * h
+        somme += f(x)
+    integrale = somme * h
+    return integrale / (b - a)
+
+# Tests
+print("=" * 50)
+print("VALEUR MOYENNE")
+print("=" * 50)
+
+fonctions = [
+    ("f(x) = x^2 sur [0, 3]", lambda x: x**2, 0, 3),
+    ("f(x) = sin(x) sur [0, pi]", lambda x: math.sin(x), 0, math.pi),
+    ("f(x) = e^x sur [0, 1]", lambda x: math.exp(x), 0, 1),
+    ("f(x) = 1/(1+x^2) sur [-1, 1]", lambda x: 1/(1+x**2), -1, 1),
+]
+
+print(f"\n{'Fonction':<30} | {'Moyenne':<12}")
+print("-" * 50)
+
+for nom, f, a, b in fonctions:
+    moy = valeur_moyenne(f, a, b)
+    print(f"{nom:<30} | {moy:<12.6f}")
+
+# Interpretation geometrique
+print("\n--- Interpretation ---")
+print("La valeur moyenne est la hauteur du rectangle equivalent")
+print("en aire au domaine sous la courbe.")
+
+# Exemple detaille
+print("\n" + "=" * 50)
+print("EXEMPLE DETAILLE : f(x) = x^2 sur [0, 3]")
+print("=" * 50)
+print("Calcul exact :")
+print("  primitive = x^3/3")
+print("  integrale = [x^3/3]_0^3 = 27/3 = 9")
+print("  moyenne = 9/3 = 3")
+
+# Verification
+f = lambda x: x**2
+moy = valeur_moyenne(f, 0, 3)
+print(f"\nVerification numerique : moyenne = {moy:.6f}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code2', 'output2')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code2', 'valeur_moyenne.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code2')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output2" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 3 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-green-400">3. Aire entre deux courbes</h3>
+                        <p class="text-gray-400 mb-4">Calculer l'aire delimitee par deux courbes.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code3" class="code-editor w-full p-4" rows="22">import math
+
+def aire_entre_courbes(f, g, a, b, n=10000):
+    """
+    Aire entre y=f(x) et y=g(x) sur [a, b]
+    Suppose f >= g sur [a, b]
+    """
+    h = (b - a) / n
+    aire = 0
+    for i in range(n):
+        x = a + i * h
+        aire += abs(f(x) - g(x)) * h
+    return aire
+
+# Tests
+print("=" * 50)
+print("AIRE ENTRE DEUX COURBES")
+print("=" * 50)
+
+# Exemple 1 : entre y = x et y = x^2 sur [0, 1]
+f1 = lambda x: x      # courbe superieure
+g1 = lambda x: x**2   # courbe inferieure
+
+aire1 = aire_entre_courbes(f1, g1, 0, 1)
+print("\nAire entre y = x et y = x^2 sur [0, 1]")
+print(f"  Resultat numerique : {aire1:.6f}")
+print("  Calcul exact : integrale(x - x^2) = [x^2/2 - x^3/3]_0^1 = 1/2 - 1/3 = 1/6")
+
+# Exemple 2 : entre y = sin(x) et y = cos(x) sur [0, pi/4]
+f2 = lambda x: math.cos(x)
+g2 = lambda x: math.sin(x)
+
+aire2 = aire_entre_courbes(f2, g2, 0, math.pi/4)
+print(f"\nAire entre y = cos(x) et y = sin(x) sur [0, pi/4]")
+print(f"  Resultat numerique : {aire2:.6f}")
+print("  Calcul exact : integrale(cos - sin) = [sin + cos]_0^{pi/4}")
+print("                = sin(pi/4) + cos(pi/4) - sin(0) - cos(0)")
+print("                = sqrt(2)/2 + sqrt(2)/2 - 0 - 1 = sqrt(2) - 1")
+
+# Exemple 3 : aire entre deux paraboles
+print("\n" + "=" * 50)
+print("AIRE ENTRE DEUX PARABOLES")
+print("=" * 50)
+
+f3 = lambda x: 4 - x**2  # parabole concave
+g3 = lambda x: x**2 - 4  # parabole convexe
+
+# Points d'intersection : 4 - x^2 = x^2 - 4 => 2x^2 = 8 => x = +/- 2
+a, b = -2, 2
+aire3 = aire_entre_courbes(f3, g3, a, b)
+print(f"\ny = 4 - x^2 et y = x^2 - 4")
+print(f"Points d'intersection : x = -2 et x = 2")
+print(f"Aire = {aire3:.6f}")
+print("Calcul exact : integrale((4-x^2)-(x^2-4)) = integrale(8-2x^2)")
+print("            = [8x - 2x^3/3]_{-2}^{2}")
+print("            = (16 - 16/3) - (-16 + 16/3) = 32 - 32/3 = 64/3")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code3', 'output3')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code3', 'aire_courbes.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code3')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output3" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 4 -->
+                    <div class="card p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-green-400">4. Proprietes des integrales</h3>
+                        <p class="text-gray-400 mb-4">Verifier numeriquement les proprietes.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code4" class="code-editor w-full p-4" rows="22">import math
+
+def integrale_trapezes(f, a, b, n=10000):
+    """Methode des trapezes"""
+    h = (b - a) / n
+    resultat = (f(a) + f(b)) / 2
+    for i in range(1, n):
+        x = a + i * h
+        resultat += f(x)
+    return resultat * h
+
+print("=" * 50)
+print("PROPRIETES DES INTEGRALES")
+print("=" * 50)
+
+# Linearite
+print("\n--- Linearite ---")
+f = lambda x: x**2
+g = lambda x: x
+a, b = 0, 2
+
+I_f = integrale_trapezes(f, a, b)
+I_g = integrale_trapezes(g, a, b)
+I_fg = integrale_trapezes(lambda x: 3*f(x) + 2*g(x), a, b)
+
+print(f"I1 = integral(x^2) sur [0,2] = {I_f:.6f}")
+print(f"I2 = integral(x) sur [0,2] = {I_g:.6f}")
+print(f"3*I1 + 2*I2 = {3*I_f + 2*I_g:.6f}")
+print(f"integral(3x^2 + 2x) = {I_fg:.6f}")
+
+# Relation de Chasles
+print("\n--- Relation de Chasles ---")
+f = lambda x: x**2
+I_ab = integrale_trapezes(f, 0, 2)
+I_bc = integrale_trapezes(f, 2, 4)
+I_ac = integrale_trapezes(f, 0, 4)
+
+print(f"integral(x^2) sur [0,2] = {I_ab:.6f}")
+print(f"integral(x^2) sur [2,4] = {I_bc:.6f}")
+print(f"Somme = {I_ab + I_bc:.6f}")
+print(f"integral(x^2) sur [0,4] = {I_ac:.6f}")
+
+# Croissance
+print("\n--- Croissance ---")
+f = lambda x: x**2
+g = lambda x: x
+I_f = integrale_trapezes(f, 0, 2)
+I_g = integrale_trapezes(g, 0, 2)
+print(f"Sur [0,2], x^2 <= x ? Non (apres x=1)")
+print(f"integral(x^2) = {I_f:.6f}, integral(x) = {I_g:.6f}")
+
+# Inegalite de la moyenne
+print("\n--- Inegalite de la moyenne ---")
+f = lambda x: math.sin(x)
+m, M = -1, 1
+a, b = 0, math.pi
+I = integrale_trapezes(f, a, b)
+moy = I / (b - a)
+print(f"f(x) = sin(x) sur [0, pi]")
+print(f"m = {m}, M = {M}")
+print(f"Moyenne = {moy:.6f}")
+print(f"Verification : {m} <= {moy:.6f} <= {M}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code4', 'output4')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code4', 'proprietes_integrales.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code4')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output4" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- QCM -->
+        <section id="qcm" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">QCM avec chrono</h2>
+                    <p class="text-center text-gray-400 mb-8">Testez vos connaissances sur le calcul integral</p>
+
+                    <div class="card p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-4">
+                                <span class="text-gray-400">Question</span>
+                                <span id="qcm-progress" class="font-display text-2xl font-bold text-green-400">1/10</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-12 h-12" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#21302a" stroke-width="8"/>
+                                    <circle id="timer-circle" class="timer-ring" cx="50" cy="50" r="45" fill="none" stroke-width="8" 
+                                            stroke-dasharray="283" stroke-dashoffset="0"/>
+                                </svg>
+                                <span id="timer-text" class="font-display text-2xl font-bold">60</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-bar mb-8">
+                            <div id="qcm-bar" class="progress-fill" style="width: 10%"></div>
+                        </div>
+
+                        <div id="qcm-question" class="mb-6">
+                            <p class="text-xl font-semibold mb-6">Chargement des questions...</p>
+                        </div>
+
+                        <div id="qcm-options" class="space-y-3 mb-6"></div>
+
+                        <div id="qcm-feedback" class="hidden mb-6 p-4 rounded-lg"></div>
+
+                        <div id="qcm-controls" class="flex flex-wrap gap-4">
+                            <button id="qcm-validate" onclick="validateAnswer()" class="btn-primary" disabled>Valider la reponse</button>
+                            <button id="qcm-next" onclick="nextQuestion()" class="btn-secondary hidden">Question suivante</button>
+                        </div>
+
+                        <div id="qcm-results" class="hidden text-center">
+                            <h3 class="font-display text-3xl font-bold mb-4">Resultats</h3>
+                            <p id="qcm-score" class="text-2xl mb-4"></p>
+                            <div id="qcm-details" class="text-left mb-6"></div>
+                            <button onclick="restartQCM()" class="btn-primary">Recommencer le QCM</button>
+                        </div>
+
+                        <div id="qcm-start" class="text-center">
+                            <p class="text-gray-400 mb-4">10 questions - 60 secondes par question</p>
+                            <button onclick="startQCM()" class="btn-primary">Commencer le QCM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Contact -->
+        <section id="contact" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contact</h2>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">📋 Formulaire de retour</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=1e5c3a&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Formulaire">
+                                    <span class="contact-card-link">Google Forms ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Avis, erreur signalée ou question</p>
+                        </div>
+
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">👨‍👩‍👧 Parents — 15 min</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=9e3019&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+                                    <span class="contact-card-link">Calendly ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Présentation de l'outil & suivi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-gray-500 text-sm">Application pedagogique - Niveau Terminale - Specialite Mathematiques</p>
+            <p class="text-gray-600 text-xs mt-2">Conforme au programme officiel 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== INITIALIZATION =====
+        let pyodide = null;
+        let currentQuestion = 0;
+        let score = 0;
+        let timer = null;
+        let timeLeft = 60;
+        let selectedAnswer = null;
+        let answered = false;
+        const defaultCodes = {};
+
+        // QCM Questions
+        const qcmQuestions = [
+            {
+                question: "$\\int_0^1 x \\, dx$ est egal a :",
+                options: ["$0$", "$\\frac{1}{2}$", "$1$", "$\\frac{1}{3}$"],
+                correct: 1,
+                explanation: "Primitive de x : F(x) = x^2/2. Donc [x^2/2]_0^1 = 1/2 - 0 = 1/2."
+            },
+            {
+                question: "Si $f$ est continue et positive sur $[a,b]$, alors $\\int_a^b f(x) \\, dx$ represente :",
+                options: ["Une longueur", "Une aire", "Un volume", "Une pente"],
+                correct: 1,
+                explanation: "L'integrale d'une fonction positive represente l'aire sous la courbe."
+            },
+            {
+                question: "$\\int_0^\\pi \\sin x \\, dx$ est egal a :",
+                options: ["$0$", "$1$", "$2$", "$-1$"],
+                correct: 2,
+                explanation: "[-cos x]_0^pi = -cos(pi) + cos(0) = 1 + 1 = 2."
+            },
+            {
+                question: "La valeur moyenne de $f(x) = x$ sur $[0, 2]$ est :",
+                options: ["$0$", "$1$", "$2$", "$\\frac{1}{2}$"],
+                correct: 1,
+                explanation: "Moyenne = 1/(2-0) * integral(x) = 1/2 * [x^2/2]_0^2 = 1/2 * 2 = 1."
+            },
+            {
+                question: "$\\int_a^a f(x) \\, dx$ est egal a :",
+                options: ["$f(a)$", "$0$", "$1$", "Depend de $f$"],
+                correct: 1,
+                explanation: "Quand les bornes sont egales, l'intervalle est de longueur nulle, donc l'integrale vaut 0."
+            },
+            {
+                question: "La relation de Chasles affirme que :",
+                options: ["$\\int_a^b = \\int_b^a$", "$\\int_a^b + \\int_b^c = \\int_a^c$", "$\\int_a^b = \\int_a^c + \\int_c^b$", "L'integrale est toujours positive"],
+                correct: 1,
+                explanation: "La relation de Chasles : integral_a^b + integral_b^c = integral_a^c."
+            },
+            {
+                question: "$\\int_1^e \\frac{1}{x} \\, dx$ est egal a :",
+                options: ["$e$", "$1$", "$0$", "$\\ln 2$"],
+                correct: 1,
+                explanation: "Primitive de 1/x : ln x. [ln x]_1^e = ln e - ln 1 = 1 - 0 = 1."
+            },
+            {
+                question: "Si $f \\leq g$ sur $[a,b]$ avec $a < b$, alors :",
+                options: ["$\\int_a^b f \\leq \\int_a^b g$", "$\\int_a^b f \\geq \\int_a^b g$", "On ne peut pas comparer", "$\\int_a^b f = \\int_a^b g$"],
+                correct: 0,
+                explanation: "C'est la propriete de croissance de l'integrale."
+            },
+            {
+                question: "L'aire entre $y = x^2$ et $y = 0$ sur $[0, 2]$ est :",
+                options: ["$2$", "$4$", "$\\frac{8}{3}$", "$\\frac{4}{3}$"],
+                correct: 2,
+                explanation: "Aire = integral(x^2) = [x^3/3]_0^2 = 8/3."
+            },
+            {
+                question: "Si $F' = f$, alors $\\int_a^b f(x) \\, dx$ est egal a :",
+                options: ["$F(a) - F(b)$", "$F(b) - F(a)$", "$f(b) - f(a)$", "$f(a) + f(b)$"],
+                correct: 1,
+                explanation: "Si F est une primitive de f, alors integral_a^b f = F(b) - F(a)."
+            }
+        ];
+
+        // ===== PYODIDE =====
+        async function initPyodide() {
+            const statusEl = document.getElementById('py-status');
+            try {
+                statusEl.textContent = 'Chargement...';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400';
+                pyodide = await loadPyodide();
+                statusEl.textContent = 'Pret';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-green-900/50 text-green-400';
+            } catch (error) {
+                statusEl.textContent = 'Erreur';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-red-900/50 text-red-400';
+            }
+        }
+
+        async function runCode(inputId, outputId) {
+            if (!pyodide) {
+                document.getElementById(outputId).textContent = 'Python en cours de chargement...';
+                return;
+            }
+            const code = document.getElementById(inputId).value;
+            const outputEl = document.getElementById(outputId);
+            outputEl.textContent = 'Execution...';
+            try {
+                pyodide.runPython(`import sys; from io import StringIO; sys.stdout = StringIO()`);
+                await pyodide.runPythonAsync(code);
+                const stdout = pyodide.runPython('sys.stdout.getvalue()');
+                outputEl.textContent = stdout || 'Execution terminee.';
+            } catch (error) {
+                outputEl.textContent = 'Erreur:\n' + error.message;
+            }
+        }
+
+        function downloadCode(inputId, filename) {
+            const code = document.getElementById(inputId).value;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetCode(inputId) {
+            if (defaultCodes[inputId]) {
+                document.getElementById(inputId).value = defaultCodes[inputId];
+            }
+        }
+
+        // ===== TABS =====
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(document.getElementById('tab-' + btn.dataset.tab), {
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                    });
+                }
+            });
+        });
+
+        // ===== ACCORDION =====
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.accordion-icon');
+            content.classList.toggle('open');
+            icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+            if (content.classList.contains('open') && typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(content, {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+        }
+
+        // ===== QCM =====
+        function startQCM() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('qcm-start').classList.add('hidden');
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-controls').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= qcmQuestions.length) { showResults(); return; }
+            const q = qcmQuestions[currentQuestion];
+            answered = false;
+            selectedAnswer = null;
+            document.getElementById('qcm-progress').textContent = `${currentQuestion + 1}/${qcmQuestions.length}`;
+            document.getElementById('qcm-bar').style.width = `${((currentQuestion + 1) / qcmQuestions.length) * 100}%`;
+            document.getElementById('qcm-question').innerHTML = `<p class="text-xl font-semibold mb-6">${q.question}</p>`;
+            document.getElementById('qcm-options').innerHTML = q.options.map((opt, idx) => `
+                <button class="qcm-option w-full text-left" onclick="selectAnswer(${idx})">
+                    <span class="font-semibold mr-3">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                </button>
+            `).join('');
+            document.getElementById('qcm-validate').disabled = true;
+            document.getElementById('qcm-validate').classList.remove('hidden');
+            document.getElementById('qcm-next').classList.add('hidden');
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.getElementById('qcm-question'), {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+            startTimer();
+        }
+
+        function selectAnswer(idx) {
+            if (answered) return;
+            selectedAnswer = idx;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => opt.classList.toggle('selected', i === idx));
+            document.getElementById('qcm-validate').disabled = false;
+        }
+
+        function validateAnswer() {
+            if (answered || selectedAnswer === null) return;
+            answered = true;
+            clearInterval(timer);
+            const q = qcmQuestions[currentQuestion];
+            const isCorrect = selectedAnswer === q.correct;
+            if (isCorrect) score++;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => {
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === selectedAnswer && !isCorrect) opt.classList.add('incorrect');
+            });
+            const feedbackEl = document.getElementById('qcm-feedback');
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.className = `mb-6 p-4 rounded-lg ${isCorrect ? 'bg-emerald-900/30 border border-emerald-500' : 'bg-red-900/30 border border-red-500'}`;
+            feedbackEl.innerHTML = `<p class="font-semibold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${isCorrect ? 'Correct !' : 'Incorrect'}</p><p class="mt-2 text-gray-300">${q.explanation}</p>`;
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(feedbackEl, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+            document.getElementById('qcm-validate').classList.add('hidden');
+            document.getElementById('qcm-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() { currentQuestion++; showQuestion(); }
+
+        function startTimer() {
+            timeLeft = 60;
+            updateTimerDisplay();
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { clearInterval(timer); if (!answered) validateAnswer(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-text').textContent = timeLeft;
+            const circle = document.getElementById('timer-circle');
+            circle.style.strokeDashoffset = 283 * (1 - timeLeft / 60);
+            if (timeLeft <= 10) { circle.classList.add('danger'); circle.classList.remove('warning'); }
+            else if (timeLeft <= 20) { circle.classList.add('warning'); circle.classList.remove('danger'); }
+            else { circle.classList.remove('warning', 'danger'); }
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            document.getElementById('qcm-controls').classList.add('hidden');
+            document.getElementById('qcm-question').innerHTML = '';
+            document.getElementById('qcm-options').innerHTML = '';
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            document.getElementById('qcm-results').classList.remove('hidden');
+            const percentage = Math.round((score / qcmQuestions.length) * 100);
+            let comment = '', color = '';
+            if (percentage >= 80) { comment = 'Excellent ! Maitrise parfaite.'; color = 'text-emerald-400'; }
+            else if (percentage >= 60) { comment = 'Bien ! Continuez.'; color = 'text-yellow-400'; }
+            else { comment = 'A revoir.'; color = 'text-red-400'; }
+            document.getElementById('qcm-score').innerHTML = `<span class="${color}">${score}/${qcmQuestions.length}</span> <span class="text-gray-400">(${percentage}%)</span><br><span class="text-lg">${comment}</span>`;
+            document.getElementById('qcm-details').innerHTML = `<p class="text-gray-400 mt-4">Repartition :</p><ul class="mt-2 space-y-1"><li class="text-emerald-400">Correctes : ${score}</li><li class="text-red-400">Incorrectes : ${qcmQuestions.length - score}</li></ul>`;
+        }
+
+        function restartQCM() {
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-start').classList.remove('hidden');
+            document.getElementById('qcm-progress').textContent = '1/10';
+            document.getElementById('qcm-bar').style.width = '10%';
+            document.getElementById('timer-text').textContent = '60';
+            document.getElementById('timer-circle').style.strokeDashoffset = 0;
+            document.getElementById('timer-circle').classList.remove('warning', 'danger');
+        }
+
+        // ===== MOBILE MENU =====
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+        });
+
+        // ===== SCROLL REVEAL =====
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ===== PARTICLES =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = (3 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = Math.random() > 0.5 ? 'var(--accent-primary)' : 'var(--accent-alt)';
+                particle.style.animationDelay = Math.random() * 30 + 's';
+                particle.style.animationDuration = (24 + Math.random() * 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ===== INTEGRAL CANVAS =====
+        function drawIntegral() {
+            const canvas = document.getElementById('integral-canvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = 200;
+            
+            const w = canvas.width;
+            const h = canvas.height;
+            const padding = 40;
+            const graphW = w - 2 * padding;
+            const graphH = h - 2 * padding;
+            
+            // Axes
+            ctx.strokeStyle = '#5a7266';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, h - padding);
+            ctx.lineTo(w - padding, h - padding);
+            ctx.stroke();
+            
+            // Courbe f(x) = x^2 sur [0, 2]
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i <= 100; i++) {
+                const x = i / 50;
+                const px = padding + (x / 2) * graphW;
+                const py = h - padding - (x * x / 4) * graphH;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            
+            // Aire sous la courbe
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.2)';
+            ctx.beginPath();
+            ctx.moveTo(padding, h - padding);
+            for (let i = 0; i <= 100; i++) {
+                const x = i / 50;
+                const px = padding + (x / 2) * graphW;
+                const py = h - padding - (x * x / 4) * graphH;
+                ctx.lineTo(px, py);
+            }
+            ctx.lineTo(w - padding, h - padding);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Labels
+            ctx.fillStyle = '#8aaa96';
+            ctx.font = '12px Space Grotesk';
+            ctx.fillText('O', padding - 15, h - padding + 15);
+            ctx.fillText('a', padding + graphW * 0.3, h - padding + 15);
+            ctx.fillText('b', w - padding - 5, h - padding + 15);
+            ctx.fillText('y', padding - 15, padding + 10);
+            ctx.fillText('x', w - padding + 5, h - padding);
+        }
+
+        // ===== KATEX =====
+        function initKaTeX() {
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+        }
+
+        // ===== SAVE DEFAULT CODES =====
+        function saveDefaultCodes() {
+            ['code1', 'code2', 'code3', 'code4'].forEach(id => { defaultCodes[id] = document.getElementById(id).value; });
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initPyodide();
+            saveDefaultCodes();
+            drawIntegral();
+            window.addEventListener('resize', drawIntegral);
+            setTimeout(initKaTeX, 500);
+        });
+    </script>
+</body>
+</html>
